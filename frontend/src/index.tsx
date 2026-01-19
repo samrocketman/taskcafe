@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { ApolloClient } from '@apollo/client';
+import { ApolloClient, HttpLink } from '@apollo/client';
 import { ApolloProvider } from '@apollo/client/react';
 
 import { enableMapSet } from 'immer';
@@ -12,6 +12,7 @@ import isBetween from 'dayjs/plugin/isBetween';
 import weekday from 'dayjs/plugin/weekday';
 import cache from './App/cache';
 import App from './App';
+import { prefixApiUrl } from './shared/utils/basePrefix';
 
 // https://able.bio/AnasT/apollo-graphql-async-access-token-refresh--470t1c8
 
@@ -29,7 +30,12 @@ dayjs.updateLocale('en', {
   },
 });
 
-const client = new ApolloClient({ uri: '/graphql', cache });
+const link = new HttpLink({
+  uri: prefixApiUrl('/graphql'),
+  credentials: 'include',
+});
+
+const client = new ApolloClient({ link, cache });
 console.log('cloient', client);
 
 ReactDOM.render(

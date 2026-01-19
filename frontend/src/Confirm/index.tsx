@@ -3,6 +3,7 @@ import Confirm from 'shared/components/Confirm';
 import { useHistory, useLocation } from 'react-router';
 import * as QueryString from 'query-string';
 import { useCurrentUser } from 'App/context';
+import { prefixApiUrl } from 'shared/utils/basePrefix';
 import { Container, LoginWrapper } from './Styles';
 
 const UsersConfirm = () => {
@@ -12,7 +13,7 @@ const UsersConfirm = () => {
   const [hasFailed, setFailed] = useState(false);
   const { setUser } = useCurrentUser();
   useEffect(() => {
-    fetch('/auth/confirm', {
+    fetch(prefixApiUrl('/auth/confirm'), {
       method: 'POST',
       body: JSON.stringify({
         confirmToken: params.confirmToken,

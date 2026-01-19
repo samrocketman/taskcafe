@@ -4,6 +4,7 @@ import Register from 'shared/components/Register';
 import { useHistory, useLocation } from 'react-router';
 import * as QueryString from 'query-string';
 import { toast } from 'react-toastify';
+import { prefixApiUrl } from 'shared/utils/basePrefix';
 import { Container, LoginWrapper } from './Styles';
 
 const UsersRegister = () => {
@@ -23,7 +24,7 @@ const UsersRegister = () => {
               setError('password_confirm', { type: 'error', message: 'Passwords must match' });
             } else {
               // TODO: change to fetch?
-              fetch('/auth/register', {
+              fetch(prefixApiUrl('/auth/register'), {
                 method: 'POST',
                 body: JSON.stringify({
                   user: {

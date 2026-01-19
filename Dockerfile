@@ -1,20 +1,45 @@
-FROM node:14.5-alpine as frontend
-RUN apk --no-cache add curl
-WORKDIR /usr/src/app
-COPY frontend .
+#
+# Build wireguard-ui from source
+#
+ARG BUILD_FROM
+FROM ${BUILD_FROM:-ghcr.io/hassio-addons/debian-base/aarch64:7.8.3}
+
+FROM node:14.5-alpine AS frontend
+SHELL ["/bin/sh", "-exc"]
+# build from https://github.com/JordanKnott/taskcafe/pull/135/commits/c12a74592941e2038ca2a63b598a53ad108f039b
+RUN \
+  apk --no-cache add curl git; \
+  mkdir -p /usr/src/taskcafe
+COPY . /usr/src/taskcafe
+WORKDIR /usr/src/taskcafe/frontend
 RUN yarn install
 RUN yarn build
 
-FROM golang:1.14.5-alpine as backend
-WORKDIR /usr/src/app
-COPY go.mod go.mod
-COPY go.sum go.sum
+FROM golang:1.25.6-alpine AS builder
+COPY --from=frontend /usr/src/taskcafe /usr/src/taskcafe
+WORKDIR /usr/src/taskcafe
 RUN go mod download
-COPY . .
-COPY --from=frontend /usr/src/app/build ./frontend/build
 RUN go run cmd/mage/main.go backend:genFrontend backend:genMigrations backend:build
 
-FROM alpine:latest
-WORKDIR /root/
-COPY --from=backend /usr/src/app/dist/taskcafe .
-CMD ["./taskcafe", "web"]
+#
+# Home Assistant Add-on
+#
+FROM ${BUILD_FROM:-ghcr.io/hassio-addons/debian-base/aarch64:7.8.3}
+SHELL ["/bin/bash", "-exo", "pipefail", "-c"]
+RUN \
+  sed -i 's/deb.debian.org\/debian$/mirror.rit.edu\/debian/' /etc/apt/sources.list.d/debian.sources; \
+  apt-get update; \
+  apt-get install -y --no-install-recommends \
+    ca-certificates \
+    nginx \
+    postgresql-15; \
+  rm -fr \
+    /tmp/* \
+    /var/{cache,log}/* \
+    /var/lib/apt/lists/* \
+    /etc/nginx
+RUN \
+  mkdir -p /var/log/nginx; \
+  touch /var/log/nginx/error.log
+COPY --from=builder /usr/src/taskcafe/dist/taskcafe /taskcafe
+COPY rootfs /

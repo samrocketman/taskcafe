@@ -14,6 +14,7 @@ import Register from 'Register';
 import Profile from 'Profile';
 import styled from 'styled-components';
 import { useCurrentUser } from 'App/context';
+import { prefixApiUrl } from 'shared/utils/basePrefix';
 
 const MainContent = styled.div`
   padding: 0 0 0 0;
@@ -49,7 +50,7 @@ const Routes: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const { setUser } = useCurrentUser();
   useEffect(() => {
-    fetch('/auth/validate', {
+    fetch(prefixApiUrl('/auth/validate'), {
       method: 'POST',
       credentials: 'include',
     }).then(async (x) => {

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useHistory, useLocation } from 'react-router';
 import Login from 'shared/components/Login';
 import UserContext from 'App/context';
+import { prefixApiUrl } from 'shared/utils/basePrefix';
 import { Container, LoginWrapper } from './Styles';
 
 const Auth = () => {
@@ -15,7 +16,7 @@ const Auth = () => {
     setComplete: (val: boolean) => void,
     setError: (name: 'username' | 'password', error: ErrorOption) => void,
   ) => {
-    fetch('/auth/login', {
+    fetch(prefixApiUrl('/auth/login'), {
       credentials: 'include',
       method: 'POST',
       body: JSON.stringify({
@@ -42,7 +43,7 @@ const Auth = () => {
   };
 
   useEffect(() => {
-    fetch('/auth/validate', {
+    fetch(prefixApiUrl('/auth/validate'), {
       method: 'POST',
       credentials: 'include',
     }).then(async (x) => {

@@ -10,6 +10,7 @@ import MiniProfile from 'shared/components/MiniProfile';
 import cache from 'App/cache';
 import NotificationPopup, { NotificationItem } from 'shared/components/NotifcationPopup';
 import theme from 'App/ThemeStyles';
+import { prefixApiUrl } from 'shared/utils/basePrefix';
 import ProjectFinder from './ProjectFinder';
 
 // TODO: Move to context based navbar?
@@ -54,7 +55,7 @@ const LoggedInNavbar: React.FC<GlobalTopNavbarProps> = ({
   const { setUser } = useCurrentUser();
   const history = useHistory();
   const onLogout = () => {
-    fetch('/auth/logout', {
+    fetch(prefixApiUrl('/auth/logout'), {
       method: 'POST',
       credentials: 'include',
     }).then(async x => {

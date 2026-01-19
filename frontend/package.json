@@ -63,7 +63,8 @@
     "rich-markdown-editor": "^11.17.4-0",
     "styled-components": "^5.2.3",
     "typescript": "~4.2.4",
-    "unist-util-visit": "^4.0.0"
+    "unist-util-visit": "^4.0.0",
+    "yarn": "^1.22.22"
   },
   "proxy": "http://localhost:3333",
   "scripts": {

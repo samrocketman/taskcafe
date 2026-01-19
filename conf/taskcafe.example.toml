@@ -1,6 +1,7 @@
 [server]
 hostname = '0.0.0.0:3333'
 remote_user_header = ""
+base_prefix = "/"
 
 [email_notifications]
 enabled = true

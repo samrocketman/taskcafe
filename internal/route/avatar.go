@@ -65,9 +65,13 @@ func (h *TaskcafeHandler) ProfileImageUpload(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	h.repo.UpdateUserAccountProfileAvatarURL(r.Context(), db.UpdateUserAccountProfileAvatarURLParams{UserID: userID, ProfileAvatarUrl: sql.NullString{String: "/uploads/" + encodedFilename, Valid: true}})
+	// Store the URL without base prefix in the database
+	storedURL := "/uploads/" + encodedFilename
+	h.repo.UpdateUserAccountProfileAvatarURL(r.Context(), db.UpdateUserAccountProfileAvatarURLParams{UserID: userID, ProfileAvatarUrl: sql.NullString{String: storedURL, Valid: true}})
 	// return that we have successfully uploaded our file!
 	log.Info("file uploaded")
-	json.NewEncoder(w).Encode(AvatarUploadResponseData{URL: "/uploads/" + encodedFilename, UserID: userID.String()})
+	// Return the URL with base prefix for immediate use by the client
+	responseURL := h.BasePrefix + "uploads/" + encodedFilename
+	json.NewEncoder(w).Encode(AvatarUploadResponseData{URL: responseURL, UserID: userID.String()})
 
 }

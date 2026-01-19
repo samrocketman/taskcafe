@@ -82,17 +82,18 @@ func newWebCmd() *cobra.Command {
 			}
 			security.UserAuthHeader = viper.GetString("server.remote_user_header")
 
-			r, _ := route.NewRouter(db, route.Config{
-				Email: utils.EmailConfig{
-					From:               viper.GetString("smtp.from"),
-					Host:               viper.GetString("smtp.host"),
-					Port:               viper.GetInt("smtp.port"),
-					Username:           viper.GetString("smtp.username"),
-					Password:           viper.GetString("smtp.password"),
-					InsecureSkipVerify: viper.GetBool("smtp.skip_verify"),
-				},
-				Security: security,
-			})
+		r, _ := route.NewRouter(db, route.Config{
+			Email: utils.EmailConfig{
+				From:               viper.GetString("smtp.from"),
+				Host:               viper.GetString("smtp.host"),
+				Port:               viper.GetInt("smtp.port"),
+				Username:           viper.GetString("smtp.username"),
+				Password:           viper.GetString("smtp.password"),
+				InsecureSkipVerify: viper.GetBool("smtp.skip_verify"),
+			},
+			Security:   security,
+			BasePrefix: viper.GetString("server.base_prefix"),
+		})
 			log.WithFields(log.Fields{"url": viper.GetString("server.hostname")}).Info("starting server")
 			return http.ListenAndServe(viper.GetString("server.hostname"), r)
 		},

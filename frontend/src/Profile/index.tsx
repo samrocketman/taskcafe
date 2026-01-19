@@ -16,6 +16,7 @@ import NOOP from 'shared/utils/noop';
 import { toast } from 'react-toastify';
 import updateApolloCache from 'shared/utils/cache';
 import produce from 'immer';
+import { prefixApiUrl } from 'shared/utils/basePrefix';
 
 const MainContent = styled.div`
   padding: 0 0 50px 80px;
@@ -49,7 +50,7 @@ const Projects = () => {
             const fileData = new FormData();
             fileData.append('file', e.target.files[0]);
             axios
-              .post('/users/me/avatar', fileData, {
+              .post(prefixApiUrl('/users/me/avatar'), fileData, {
                 withCredentials: true,
               })
               .then((res) => {

@@ -75,6 +75,7 @@ func initConfig() {
 // Execute the root cobra command
 func Execute() {
 	viper.SetDefault("server.hostname", "0.0.0.0:3333")
+	viper.SetDefault("server.base_prefix", "/")
 	viper.SetDefault("database.host", "127.0.0.1")
 	viper.SetDefault("database.name", "taskcafe")
 	viper.SetDefault("database.user", "taskcafe")

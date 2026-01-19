@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { PopupProvider } from 'shared/components/PopupMenu';
 import styled, { ThemeProvider } from 'styled-components';
+import { getBasename } from 'shared/utils/basePrefix';
 import NormalizeStyles from './NormalizeStyles';
 import BaseStyles from './BaseStyles';
 import theme from './ThemeStyles';
@@ -21,7 +22,7 @@ const App = () => {
         <ThemeProvider theme={theme}>
           <NormalizeStyles />
           <BaseStyles />
-          <BrowserRouter>
+          <BrowserRouter basename={getBasename()}>
             <PopupProvider>
               <Routes />
             </PopupProvider>

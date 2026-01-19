@@ -1,0 +1,8 @@
+language: shell
+node_js: v14.5.0
+go: 1.25.6
+docker: enabled
+agent_custom_setup: |
+  if ! type -P yarn; then
+    npm install -g yarn
+  fi

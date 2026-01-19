@@ -4,6 +4,7 @@ import { User, Lock, Taskcafe } from 'shared/icons';
 import { useForm } from 'react-hook-form';
 import { useHistory } from 'react-router';
 import LoadingSpinner from 'shared/components/LoadingSpinner';
+import { prefixApiUrl } from 'shared/utils/basePrefix';
 import {
   Form,
   LogoWrapper,
@@ -38,7 +39,7 @@ const Login = ({ onSubmit }: LoginProps) => {
   };
   const history = useHistory();
   useEffect(() => {
-    fetch('/settings').then(async (x) => {
+    fetch(prefixApiUrl('/settings')).then(async (x) => {
       const { isConfigured, allowPublicRegistration } = await x.json();
       if (!isConfigured) {
         history.push('/register');

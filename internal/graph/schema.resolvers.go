@@ -171,7 +171,7 @@ func (r *mutationResolver) InviteProjectMembers(ctx context.Context, input Invit
 			if user.ProfileAvatarUrl.Valid {
 				url = &user.ProfileAvatarUrl.String
 			}
-			profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+			profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 
 			role, err := r.Repository.GetRoleForProjectMemberByUserID(ctx, db.GetRoleForProjectMemberByUserIDParams{UserID: *invitedMember.UserID, ProjectID: input.ProjectID})
 			if err != nil {
@@ -235,7 +235,7 @@ func (r *mutationResolver) DeleteProjectMember(ctx context.Context, input Delete
 	if user.ProfileAvatarUrl.Valid {
 		url = &user.ProfileAvatarUrl.String
 	}
-	profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+	profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 	role, err := r.Repository.GetRoleForProjectMemberByUserID(ctx, db.GetRoleForProjectMemberByUserIDParams{UserID: input.UserID, ProjectID: input.ProjectID})
 	if err != nil {
 		return &DeleteProjectMemberPayload{Ok: false}, err
@@ -273,7 +273,7 @@ func (r *mutationResolver) UpdateProjectMemberRole(ctx context.Context, input Up
 	if user.ProfileAvatarUrl.Valid {
 		url = &user.ProfileAvatarUrl.String
 	}
-	profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+	profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 	if user.ProfileAvatarUrl.Valid {
 		url = &user.ProfileAvatarUrl.String
 	}
@@ -909,7 +909,7 @@ func (r *mutationResolver) CreateTeamMember(ctx context.Context, input CreateTea
 	if user.ProfileAvatarUrl.Valid {
 		url = &user.ProfileAvatarUrl.String
 	}
-	profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+	profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 	return &CreateTeamMemberPayload{
 		Team: &team,
 		TeamMember: &Member{
@@ -942,7 +942,7 @@ func (r *mutationResolver) UpdateTeamMemberRole(ctx context.Context, input Updat
 	if user.ProfileAvatarUrl.Valid {
 		url = &user.ProfileAvatarUrl.String
 	}
-	profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+	profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 	if user.ProfileAvatarUrl.Valid {
 		url = &user.ProfileAvatarUrl.String
 	}
@@ -1222,7 +1222,7 @@ func (r *projectResolver) Members(ctx context.Context, obj *db.Project) ([]Membe
 			logger.New(ctx).WithError(err).Error("get role for projet member by user ID")
 			return members, err
 		}
-		profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+		profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 		members = append(members, Member{ID: user.UserID, FullName: user.FullName, ProfileIcon: profileIcon,
 			Username: user.Username, Role: &db.Role{Code: role.Code, Name: role.Name},
 		})
@@ -1686,7 +1686,7 @@ func (r *taskResolver) Assigned(ctx context.Context, obj *db.Task) ([]Member, er
 		if user.ProfileAvatarUrl.Valid {
 			url = &user.ProfileAvatarUrl.String
 		}
-		profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+		profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 		projectID, err := r.Repository.GetProjectIDForTask(ctx, obj.TaskID)
 		if err != nil {
 			return taskMembers, err
@@ -1810,7 +1810,7 @@ func (r *taskActivityResolver) CausedBy(ctx context.Context, obj *db.TaskActivit
 	if user.ProfileAvatarUrl.Valid {
 		url = &user.ProfileAvatarUrl.String
 	}
-	profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+	profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 	return &CausedBy{
 		ID:          obj.CausedBy,
 		FullName:    user.FullName,
@@ -1851,7 +1851,7 @@ func (r *taskCommentResolver) CreatedBy(ctx context.Context, obj *db.TaskComment
 	if user.ProfileAvatarUrl.Valid {
 		url = &user.ProfileAvatarUrl.String
 	}
-	profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+	profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 	return &CreatedBy{
 		ID:          obj.CreatedBy,
 		FullName:    user.FullName,
@@ -1908,7 +1908,7 @@ func (r *teamResolver) Members(ctx context.Context, obj *db.Team) ([]Member, err
 		if user.ProfileAvatarUrl.Valid {
 			url = &user.ProfileAvatarUrl.String
 		}
-		profileIcon := &ProfileIcon{url, &user.Initials, &user.ProfileBgColor}
+		profileIcon := r.CreateProfileIcon(url, &user.Initials, &user.ProfileBgColor)
 		role, err := r.Repository.GetRoleForTeamMember(ctx, db.GetRoleForTeamMemberParams{UserID: user.UserID, TeamID: obj.TeamID})
 		if err != nil {
 			logger.New(ctx).WithError(err).Error("get role for projet member by user ID")
@@ -1949,7 +1949,7 @@ func (r *userAccountResolver) ProfileIcon(ctx context.Context, obj *db.UserAccou
 	if obj.ProfileAvatarUrl.Valid {
 		url = &obj.ProfileAvatarUrl.String
 	}
-	profileIcon := &ProfileIcon{url, &obj.Initials, &obj.ProfileBgColor}
+	profileIcon := r.CreateProfileIcon(url, &obj.Initials, &obj.ProfileBgColor)
 	return profileIcon, nil
 }
 

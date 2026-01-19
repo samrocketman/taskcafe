@@ -8,8 +8,9 @@ import (
 )
 
 type PublicSettingsResponse struct {
-	IsConfigured            bool `json:"isConfigured"`
-	AllowPublicRegistration bool `json:"allowPublicRegistration"`
+	IsConfigured            bool   `json:"isConfigured"`
+	AllowPublicRegistration bool   `json:"allowPublicRegistration"`
+	BasePrefix              string `json:"basePrefix"`
 }
 
 func (h *TaskcafeHandler) PublicSettings(w http.ResponseWriter, r *http.Request) {
@@ -19,5 +20,9 @@ func (h *TaskcafeHandler) PublicSettings(w http.ResponseWriter, r *http.Request)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	json.NewEncoder(w).Encode(PublicSettingsResponse{IsConfigured: userExists, AllowPublicRegistration: false})
+	json.NewEncoder(w).Encode(PublicSettingsResponse{
+		IsConfigured:            userExists,
+		AllowPublicRegistration: false,
+		BasePrefix:              h.BasePrefix,
+	})
 }

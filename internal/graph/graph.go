@@ -25,11 +25,12 @@ import (
 )
 
 // NewHandler returns a new graphql endpoint handler.
-func NewHandler(repo db.Repository, emailConfig utils.EmailConfig) http.Handler {
+func NewHandler(repo db.Repository, emailConfig utils.EmailConfig, basePrefix string) http.Handler {
 	c := Config{
 		Resolvers: &Resolver{
 			Repository:  repo,
 			EmailConfig: emailConfig,
+			BasePrefix:  basePrefix,
 		},
 	}
 	c.Directives.HasRole = func(ctx context.Context, obj interface{}, next graphql.Resolver, roles []RoleLevel, level ActionLevel, typeArg ObjectType) (interface{}, error) {
